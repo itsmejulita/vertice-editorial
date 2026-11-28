@@ -1,0 +1,1503 @@
+  <!-- Codigo original que funciona -->
+
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="description" content="Vértice Editorial: ensayos sobre diseño, tecnología y cultura digital." />
+  <title>Vértice Editorial — Ideas, Diseño y Tecnología</title>
+
+  <!-- Google Fonts: Lora (Editorial Serif) & Inter (Clean UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'Cambria', 'serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#18181B',
+            terracotta: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              600: '#C2410C',
+              700: '#9A3412',
+              800: '#7C2D12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ajustes sutiles de tipografía y barra de desplazamiento */
+    :focus-visible { outline: 2px solid #C2410C; outline-offset: 3px; }
+    html { scroll-padding-top: 6rem; }
+    img { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    .article-prose p {
+      margin-bottom: 1.5rem;
+      line-height: 1.85;
+    }
+    .article-prose h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.65rem;
+      line-height: 1.3;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .article-prose blockquote {
+      border-left: 3px solid #C2410C;
+      padding-left: 1.25rem;
+      font-style: italic;
+      margin: 2rem 0;
+    }
+    /* Ocultar scrollbar horizontal en barra de categorías móvil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-300 overflow-x-hidden selection:bg-terracotta-600 selection:text-white">
+
+  <!-- Barra de progreso de lectura (solo visible en vista de artículo) -->
+  <div id="reading-progress-container" class="fixed top-0 left-0 w-full h-1 z-50 bg-transparent hidden">
+    <div id="reading-progress-bar" class="h-full bg-terracotta-600 transition-all duration-150 w-0"></div>
+  </div>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <header class="sticky top-0 z-40 bg-paper/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+
+        <!-- Logo / Marca Editorial -->
+        <div class="flex items-center gap-3">
+          <button onclick="navigateHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+            <span class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-paper dark:text-zinc-900 flex items-center justify-center font-serif font-bold text-xl tracking-tight group-hover:bg-terracotta-600 dark:group-hover:bg-terracotta-600 dark:group-hover:text-white transition-colors">
+              V
+            </span>
+            <div>
+              <span class="font-serif font-bold text-xl sm:text-2xl tracking-tight block leading-none">Vértice</span>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 font-medium hidden sm:block mt-0.5">Revista Digital</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Enlaces de navegación (Escritorio) -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+          <button onclick="selectCategory('Todos')" class="nav-link hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors">Portada</button>
+          <button onclick="selectCategory('Diseño')" class="nav-link hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors">Diseño</button>
+          <button onclick="selectCategory('Tecnología')" class="nav-link hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors">Tecnología</button>
+          <button onclick="selectCategory('Cultura')" class="nav-link hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors">Cultura</button>
+          <button onclick="selectCategory('Guardados')" class="nav-link flex items-center gap-1.5 hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors">
+            <span>Guardados</span>
+            <span id="bookmarks-badge" class="px-1.5 py-0.5 text-xs rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold">0</span>
+          </button>
+        </nav>
+
+        <!-- Acciones derechas -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Botón Buscar -->
+          <button onclick="toggleSearchBar()" aria-label="Buscar artículos" class="p-2.5 rounded-full text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </button>
+
+          <!-- Botón Tema Oscuro / Claro -->
+          <button onclick="toggleDarkMode()" aria-label="Cambiar tema de color" class="p-2.5 rounded-full text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+            <!-- Icono Sol (visible en modo oscuro) -->
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- Icono Luna (visible en modo claro) -->
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <!-- Botón Escribir Artículo -->
+          <button onclick="openEditorModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border border-zinc-300 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-zinc-400 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            <span>Escribir</span>
+          </button>
+
+          <!-- Botón Suscribirse -->
+          <button onclick="scrollToNewsletter()" class="px-4 py-2 rounded-full text-sm font-medium bg-terracotta-600 hover:bg-terracotta-700 text-white shadow-sm transition-colors">
+            Suscribirse
+          </button>
+
+          <!-- Botón Menú Móvil -->
+          <button onclick="toggleMobileMenu()" aria-label="Menú principal" class="md:hidden p-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda desplegable -->
+      <div id="search-drawer" class="hidden pb-4">
+        <div class="relative max-w-2xl mx-auto">
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch(this.value)"
+            placeholder="Buscar por título, tema, autor o palabra clave..."
+            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600 transition-all"
+          />
+          <svg class="w-5 h-5 text-zinc-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-3.5 top-3 text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 py-1 px-2">
+            Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú Móvil Desplegable -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-paper dark:bg-zinc-950 px-4 pt-3 pb-5 space-y-2">
+      <button onclick="selectCategory('Todos'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900">Portada</button>
+      <button onclick="selectCategory('Diseño'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900">Diseño</button>
+      <button onclick="selectCategory('Tecnología'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900">Tecnología</button>
+      <button onclick="selectCategory('Cultura'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-xl font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900">Cultura</button>
+      <button onclick="selectCategory('Guardados'); toggleMobileMenu()" class="flex items-center justify-between w-full text-left px-3 py-2.5 rounded-xl font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900">
+        <span>Artículos Guardados</span>
+        <span id="mobile-bookmarks-badge" class="px-2 py-0.5 text-xs rounded-full bg-zinc-200 dark:bg-zinc-800 font-semibold">0</span>
+      </button>
+      <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+        <button onclick="openEditorModal(); toggleMobileMenu()" class="w-full py-2.5 px-4 rounded-xl border border-zinc-300 dark:border-zinc-700 font-medium text-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span>Publicar nuevo artículo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+    <!-- ===================================================================== -->
+  <!-- VISTA 1: PORTADA Y LISTADO DE ARTÍCULOS                               -->
+  <!-- ===================================================================== -->
+  <main id="home-view" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Cabecera Editorial de Bienvenida -->
+    <section id="editorial-banner" class="mb-10 sm:mb-14 border-b border-zinc-200 dark:border-zinc-800 pb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600 mb-2">Edición Semanal • Noviembre 2026</p>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.15]">
+            Ensayos sobre diseño, código y cultura digital.
+          </h1>
+        </div>
+        <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md leading-relaxed">
+          Un espacio independiente para leer sin prisa. Reflexiones profundas escritas por diseñadores, ingenieros y pensadores contemporáneos.
+        </p>
+      </div>
+    </section>
+
+    <!-- Artículo Destacado (Hero Card) -->
+    <section id="featured-section" class="mb-14">
+      <!-- Se renderiza dinámicamente con JS -->
+    </section>
+
+    <!-- Barra de Filtros por Categoría -->
+    <section class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <!-- Botones de categoría renderizados por JS -->
+      </div>
+      <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium" id="results-counter">
+        Mostrando 6 artículos
+      </div>
+    </section>
+
+    <!-- Cuadrícula Principal + Barra Lateral -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+      <!-- Columna Izquierda: Grilla de Artículos (8 cols) -->
+      <div class="lg:col-span-8">
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Tarjetas de artículos renderizadas por JS -->
+        </div>
+
+        <!-- Estado Vacío (si no hay resultados de búsqueda o guardados) -->
+        <div id="empty-state" class="hidden py-16 px-6 text-center bg-white dark:bg-zinc-900/60 rounded-3xl border border-zinc-200/80 dark:border-zinc-800">
+          <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 mx-auto flex items-center justify-center text-zinc-500 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl font-bold mb-2" id="empty-state-title">No encontramos artículos</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto mb-6" id="empty-state-desc">
+            Intenta con otra palabra clave o explora todas las categorías disponibles en nuestra portada.
+          </p>
+          <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 transition-opacity">
+            Ver todos los artículos
+          </button>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Sidebar Editorial (4 cols) -->
+      <aside class="lg:col-span-4 space-y-8">
+
+        <!-- Widget: Más Leídos -->
+        <div class="bg-white dark:bg-zinc-900/70 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+          <div class="flex items-center gap-2 mb-5">
+            <span class="w-2 h-2 rounded-full bg-terracotta-600"></span>
+            <h2 class="text-xs font-bold uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400">Lecturas Imprescindibles</h2>
+          </div>
+          <div id="trending-list" class="space-y-5">
+            <!-- Lista numerada renderizada por JS -->
+          </div>
+        </div>
+
+        <!-- Widget: Newsletter -->
+        <div id="newsletter-box" class="bg-zinc-900 dark:bg-zinc-900 text-paper rounded-3xl p-7 border border-zinc-800 relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="inline-block px-3 py-1 rounded-full bg-terracotta-600/20 text-terracotta-100 text-xs font-semibold mb-3">
+              Boletín Dominical
+            </span>
+            <h3 class="font-serif text-2xl font-bold leading-snug mb-2">
+              Una carta cada domingo por la mañana.
+            </h3>
+            <p class="text-sm text-zinc-400 leading-relaxed mb-5">
+              Recibí una selección de ensayos y enlaces curados, sin ruido ni publicidad.
+            </p>
+            <form onsubmit="handleNewsletterSubmit(event)" class="space-y-3">
+              <input
+                type="email"
+                id="newsletter-email"
+                required
+                placeholder="tu@correo.com"
+                class="w-full px-4 py-3 rounded-xl bg-zinc-800/90 border border-zinc-700 text-sm text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-terracotta-600"
+              />
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold transition-colors">
+                Suscribirme gratis
+              </button>
+            </form>
+            <p class="text-[11px] text-zinc-500 mt-3">Formulario de demostración: conectá un servicio de newsletter para recibir suscripciones.</p>
+          </div>
+        </div>
+
+        <!-- Widget: Temas Populares -->
+        <div class="bg-white dark:bg-zinc-900/70 rounded-3xl p-6 border border-zinc-200/80 dark:border-zinc-800">
+          <h2 class="text-xs font-bold uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400 mb-4">Explorar por Etiqueta</h2>
+          <div class="flex flex-wrap gap-2" id="tags-cloud">
+            <!-- Etiquetas renderizadas por JS -->
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: LECTOR INMERSIVO DE ARTÍCULO                                 -->
+  <!-- ===================================================================== -->
+  <article id="reader-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- Barra superior de navegación del lector -->
+    <div class="flex items-center justify-between mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+      <button onclick="navigateHome()" class="inline-flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:text-terracotta-600 dark:hover:text-terracotta-500 transition-colors py-1.5 px-3 rounded-full hover:bg-zinc-200/60 dark:hover:bg-zinc-800">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        <span>Volver a portada</span>
+      </button>
+
+      <!-- Controles de tipografía -->
+      <div class="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-full p-1">
+        <button onclick="changeFontSize(-1)" title="Reducir tamaño de letra" class="w-8 h-8 rounded-full text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">A-</button>
+        <span class="text-xs text-zinc-400 px-1">Texto</span>
+        <button onclick="changeFontSize(1)" title="Aumentar tamaño de letra" class="w-8 h-8 rounded-full text-sm font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">A+</button>
+      </div>
+    </div>
+
+    <!-- Contenido dinámico del artículo activo -->
+    <div id="reader-content"></div>
+
+    <!-- Sección de Comentarios -->
+    <section class="max-w-2xl mx-auto mt-16 pt-10 border-t border-zinc-200 dark:border-zinc-800">
+      <h3 class="font-serif text-2xl font-bold mb-6">
+        Conversación (<span id="comments-count">0</span>)
+      </h3>
+
+      <!-- Formulario para nuevo comentario -->
+      <form onsubmit="handleAddComment(event)" class="bg-white dark:bg-zinc-900/80 p-5 sm:p-6 rounded-3xl border border-zinc-200 dark:border-zinc-800 mb-8 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Tu nombre</label>
+            <input type="text" id="comment-author" required placeholder="Ej. Sofía Mendoza" class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Rol o ciudad (opcional)</label>
+            <input type="text" id="comment-role" placeholder="Ej. Diseñadora UX • Madrid" class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Tu reflexión</label>
+          <textarea id="comment-text" rows="3" required placeholder="Comparte tu punto de vista de forma constructiva..." class="w-full px-4 py-3 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600"></textarea>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold transition-colors">
+            Publicar comentario
+          </button>
+        </div>
+      </form>
+
+      <!-- Lista de comentarios -->
+      <div id="comments-list" class="space-y-4">
+        <!-- Renderizado por JS -->
+      </div>
+    </section>
+  </article>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EDITOR PARA PUBLICAR NUEVO ARTÍCULO                            -->
+  <!-- ===================================================================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 mb-6 border-b border-zinc-200 dark:border-zinc-800">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Redacción</span>
+          <h2 class="font-serif text-2xl font-bold">Publicar nuevo artículo</h2>
+        </div>
+        <button onclick="closeEditorModal()" aria-label="Cerrar editor" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handlePublishArticle(event)" class="space-y-4">
+        <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Título del artículo *</label>
+          <input type="text" id="new-title" required placeholder="Ej. El futuro de las interfaces adaptativas" class="w-full px-4 py-3 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 font-serif text-lg focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Subtítulo o extracto *</label>
+          <input type="text" id="new-excerpt" required placeholder="Una breve síntesis que invite a leer..." class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Categoría *</label>
+            <select id="new-category" class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600">
+              <option value="Diseño">Diseño</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Cultura">Cultura</option>
+              <option value="Productividad">Productividad</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Autor *</label>
+            <input type="text" id="new-author" required value="Camila Villalobos" class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Imagen de portada (URL opcional)</label>
+          <input type="url" id="new-image" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Contenido del ensayo * (separa párrafos con Enter)</label>
+          <textarea id="new-content" rows="6" required placeholder="Escribe aquí el cuerpo de tu artículo..." class="w-full px-4 py-3 rounded-xl bg-paper dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 font-serif text-base focus:outline-none focus:ring-2 focus:ring-terracotta-600"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+          <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-full text-sm font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            Cancelar
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white shadow-sm">
+            Publicar ahora
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="mt-20 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-paper dark:text-zinc-900 flex items-center justify-center font-serif font-bold text-lg">V</span>
+            <span class="font-serif font-bold text-xl">Vértice Editorial</span>
+          </div>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 max-w-sm leading-relaxed">
+            Publicación independiente dedicada a explorar la intersección entre el diseño centrado en las personas, la ingeniería de software y el pensamiento crítico.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Secciones</h4>
+          <ul class="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+            <li><button onclick="selectCategory('Diseño')" class="hover:text-terracotta-600">Diseño de Producto</button></li>
+            <li><button onclick="selectCategory('Tecnología')" class="hover:text-terracotta-600">Ingeniería & Código</button></li>
+            <li><button onclick="selectCategory('Cultura')" class="hover:text-terracotta-600">Cultura Digital</button></li>
+            <li><button onclick="selectCategory('Productividad')" class="hover:text-terracotta-600">Sistemas Creativos</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Comunidad</h4>
+          <ul class="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+            <li><button onclick="openEditorModal()" class="hover:text-terracotta-600">Enviar un ensayo</button></li>
+            <li><button onclick="scrollToNewsletter()" class="hover:text-terracotta-600">Boletín dominical</button></li>
+            <li><button onclick="showToast('Feed RSS copiado al portapapeles'); copyTextToClipboard('https://vertice-editorial.example/rss.xml')" class="hover:text-terracotta-600">Suscripción RSS</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <p>© 2026 Vértice Editorial. Todos los derechos reservados.</p>
+        <p>Diseñado para una lectura tranquila y sin distracciones.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
+      <span class="w-2 h-2 rounded-full bg-terracotta-600"></span>
+      <span id="toast-message">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- 1. DATOS INICIALES DEL BLOG ---
+    const INITIAL_ARTICLES = [
+      {
+        id: 'art-1',
+        featured: true,
+        category: 'Diseño',
+        title: 'La arquitectura silenciosa de las interfaces que amamos',
+        excerpt: 'Por qué los mejores productos digitales no buscan captar tu atención a gritos, sino desaparecer para dejar que tus ideas fluyan sin fricción.',
+        author: 'Elena Valdés',
+        authorRole: 'Directora de Diseño de Producto',
+        authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+        date: '25 Nov 2026',
+        readTime: '6 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1400&q=80',
+        tags: ['Minimalismo', 'UX/UI', 'Tipografía', 'Sistemas'],
+        likes: 142,
+        content: [
+          'Vivimos rodeados de aplicaciones que compiten desesperadamente por cada milisegundo de nuestra atención. Notificaciones en rojo brillante, modales intrusivos y animaciones innecesarias se han convertido en la norma de una web que confunde el ruido con el valor.',
+          'Sin embargo, cuando recordamos las herramientas que realmente apreciamos —un cuaderno bien encuadernado, una pluma equilibrada o un editor de texto limpio—, todas comparten una cualidad fundamental: la discreción.',
+          '<h2>El principio de la invisibilidad</h2>',
+          'El buen diseño de interfaces funciona como la buena arquitectura: guía el movimiento de forma natural sin obligarte a leer un manual de instrucciones. Cada margen, cada contraste tipográfico y cada microinteracción tiene el propósito de reducir la carga cognitiva.',
+          '<blockquote>“La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no queda nada más que quitar.” — Antoine de Saint-Exupéry</blockquote>',
+          'Cuando eliminamos los adornos superfluos, el contenido respira. La jerarquía visual emerge por sí sola mediante la escala, el espacio en blanco y un ritmo vertical consistente.',
+          '<h2>Diseñar para el respeto mutuo</h2>',
+          'Construir software sereno es también una postura ética. Significa respetar el tiempo del lector, ofrecer controles claros y permitir que las personas entren, cumplan su propósito y salgan con una sensación de claridad mental.'
+        ],
+        comments: [
+          {
+            id: 'c-101',
+            author: 'Martín Herrera',
+            role: 'Arquitecto Frontend • Buenos Aires',
+            date: 'Hace 2 horas',
+            text: 'Excelente reflexión, Elena. El espacio en blanco sigue siendo el elemento más subestimado en el diseño web contemporáneo.'
+          },
+          {
+            id: 'c-102',
+            author: 'Lucía Fernández',
+            role: 'Editora • Ciudad de México',
+            date: 'Hace 5 horas',
+            text: 'Me encantó la comparación con un cuaderno bien encuadernado. Leer en sitios así devuelve el placer por la web abierta.'
+          }
+        ]
+      },
+      {
+        id: 'art-2',
+        featured: false,
+        category: 'Tecnología',
+        title: 'Más allá del código: El arte de escribir software mantenible',
+        excerpt: 'La complejidad accidental es el enemigo silencioso de cualquier equipo de ingeniería. Cómo cultivar la claridad antes de escribir la primera línea.',
+        author: 'Diego Santamaría',
+        authorRole: 'Ingeniero Principal de Sistemas',
+        authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+        date: '22 Nov 2026',
+        readTime: '8 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80',
+        tags: ['Arquitectura', 'Código Limpio', 'Ingeniería'],
+        likes: 98,
+        content: [
+          'Cualquier desarrollador con suficiente experiencia puede construir una solución compleja que funcione hoy. El verdadero oficio consiste en diseñar una solución simple que otro compañero pueda entender dentro de dos años sin frustración.',
+          'A menudo confundimos sofisticación con sobreingeniería. Introducimos capas de abstracción prematuras para problemas que aún no existen, hipotecando la velocidad futura del equipo.',
+          '<h2>Escribir para humanos, no solo para compiladores</h2>',
+          'El código se lee diez veces más de lo que se escribe. Elegir nombres precisos para las funciones, mantener módulos cohesionados y documentar el «porqué» detrás de las decisiones arquitectónicas son actos de empatía profesional.'
+        ],
+        comments: [
+          {
+            id: 'c-201',
+            author: 'Andrés Morales',
+            role: 'Tech Lead',
+            date: 'Ayer',
+            text: 'Totalmente de acuerdo. La simplicidad requiere mucho más esfuerzo intelectual que la complejidad.'
+          }
+        ]
+      },
+      {
+        id: 'art-3',
+        featured: false,
+        category: 'Cultura',
+        title: 'El renacimiento de la lectura lenta en la era de la inmediatez',
+        excerpt: 'Frente al agotamiento de los feeds infinitos, miles de lectores regresan a los blogs personales y boletines independientes en busca de profundidad.',
+        author: 'Clara Montesinos',
+        authorRole: 'Ensayista y Crítica Cultural',
+        authorAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80',
+        date: '19 Nov 2026',
+        readTime: '5 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1000&q=80',
+        tags: ['Lectura', 'Atención', 'Web Abierta'],
+        likes: 115,
+        content: [
+          'Durante una década delegamos nuestra dieta informativa a algoritmos optimizados para la indignación y el consumo rápido. El resultado fue una sensación constante de saturación sin verdadero aprendizaje.',
+          'Hoy presenciamos un movimiento silencioso pero firme: el regreso de las publicaciones independientes, los ensayos largos y las comunidades basadas en la curiosidad genuina.',
+          '<h2>Recuperar nuestra soberanía mental</h2>',
+          'Elegir qué leemos y cuándo lo leemos transforma nuestra relación con la tecnología. Un artículo bien investigado no caduca a los diez minutos; se queda resonando en nuestra memoria durante semanas.'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-4',
+        featured: false,
+        category: 'Productividad',
+        title: 'Sistemas creativos: Cómo construir un hábito diario sin agotarse',
+        excerpt: 'La inspiración es impredecible, pero un entorno diseñado con intención puede sostener tu trabajo creativo incluso en los días difíciles.',
+        author: 'Julián Ríos',
+        authorRole: 'Escritor y Estratega Creativo',
+                authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+        date: '15 Nov 2026',
+        readTime: '7 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1000&q=80',
+        tags: ['Hábitos', 'Escritura', 'Enfoque'],
+        likes: 84,
+        content: [
+          'Esperar a sentirnos motivados para empezar un proyecto es la receta más segura para postergarlo indefinidamente. Los profesionales creativos confían en rituales pequeños y repetibles.',
+          'Dedicar cuarenta y cinco minutos cada mañana antes de abrir el correo electrónico puede producir más avances en un mes que un fin de semana entero de trabajo frenético.',
+          '<h2>Proteger el bloque de atención profunda</h2>',
+          'Apaga las notificaciones, define un objetivo concreto para la sesión y acepta que los primeros borradores siempre serán imperfectos. La edición vendrá después.'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-5',
+        featured: false,
+        category: 'Diseño',
+        title: 'Tipografía en la web moderna: Ritmo, escala y legibilidad',
+        excerpt: 'El 90% de la información en internet es texto. Dominar el arte de la composición tipográfica marca la diferencia entre un sitio amateur y uno editorial.',
+        author: 'Elena Valdés',
+        authorRole: 'Directora de Diseño de Producto',
+        authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+        date: '11 Nov 2026',
+        readTime: '6 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80',
+        tags: ['Tipografía', 'Diseño Web', 'Legibilidad'],
+        likes: 76,
+        content: [
+          'Una buena elección tipográfica establece el tono emocional de una publicación antes de que el usuario lea la primera frase. Las fuentes serif evocan tradición, autoridad y calma; las sans-serif aportan claridad funcional y modernidad.',
+          '<h2>La regla de los 65 caracteres</h2>',
+          'Para una lectura cómoda en pantalla, la longitud óptima de línea oscila entre 55 y 75 caracteres. Líneas demasiado largas fatigan la vista al regresar al margen izquierdo; líneas demasiado cortas rompen el ritmo natural de lectura.'
+        ],
+        comments: []
+      },
+      {
+        id: 'art-6',
+        featured: false,
+        category: 'Tecnología',
+        title: 'Inteligencia Artificial como copiloto creativo, no como reemplazo',
+        excerpt: 'Cómo integrar modelos generativos en el flujo de investigación y prototipado sin perder la sensibilidad humana ni la voz propia.',
+        author: 'Diego Santamaría',
+        authorRole: 'Ingeniero Principal de Sistemas',
+        authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+        date: '07 Nov 2026',
+        readTime: '9 min de lectura',
+        coverImage: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1000&q=80',
+        tags: ['IA', 'Futuro', 'Creatividad'],
+        likes: 131,
+        content: [
+          'Las herramientas más transformadoras de la historia nunca eliminaron la necesidad del criterio humano; elevaron el listón de lo que una sola persona puede imaginar y construir.',
+          'Utilizar modelos de lenguaje para explorar contraargumentos, estructurar esquemas o acelerar pruebas de concepto libera tiempo valioso para lo que realmente importa: la empatía, el gusto estético y la visión estratégica.'
+        ],
+        comments: []
+      }
+    ];
+
+    // Utilidades: escapar texto antes de insertarlo en plantillas HTML.
+    function escapeHTML(value = '') {
+      return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function isValidArticle(article) {
+      return article && typeof article.id === 'string' &&
+        typeof article.title === 'string' && typeof article.excerpt === 'string' &&
+        typeof article.author === 'string' && typeof article.category === 'string' &&
+        Array.isArray(article.content);
+    }
+
+    // Identifica artículos creados desde el editor de la página.
+    // La expresión también reconoce publicaciones guardadas en versiones anteriores.
+    function isUserCreatedArticle(article) {
+      return Boolean(article && (article.isUserCreated || /^art-\d{10,}$/.test(article.id)));
+    }
+
+    // --- 2. ESTADO GLOBAL Y PERSISTENCIA SEGURA ---
+    let state = {
+      articles: [...INITIAL_ARTICLES],
+      bookmarks: [],
+      likedArticles: [],
+      selectedCategory: 'Todos',
+      searchQuery: '',
+      activeArticleId: null,
+      fontSizeStep: 0 // -1, 0, +1, +2
+    };
+
+    // Acceso seguro a localStorage (evita errores en entornos iframe restringidos)
+    function loadPersistedState() {
+      try {
+        const savedArticles = localStorage.getItem('vertice_articles_v1');
+        const savedBookmarks = localStorage.getItem('vertice_bookmarks_v1');
+        const savedLikes = localStorage.getItem('vertice_likes_v1');
+        const savedTheme = localStorage.getItem('vertice_theme_v1');
+
+        if (savedArticles) {
+          const parsed = JSON.parse(savedArticles);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter(isValidArticle);
+            if (valid.length) state.articles = valid;
+          }
+        }
+        if (savedBookmarks) {
+          const parsed = JSON.parse(savedBookmarks);
+          if (Array.isArray(parsed)) state.bookmarks = parsed.filter(id => state.articles.some(a => a.id === id));
+        }
+        if (savedLikes) {
+          const parsed = JSON.parse(savedLikes);
+          if (Array.isArray(parsed)) state.likedArticles = parsed.filter(id => state.articles.some(a => a.id === id));
+        }
+
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        console.warn('Almacenamiento local no disponible en este contexto.');
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem('vertice_articles_v1', JSON.stringify(state.articles));
+        localStorage.setItem('vertice_bookmarks_v1', JSON.stringify(state.bookmarks));
+        localStorage.setItem('vertice_likes_v1', JSON.stringify(state.likedArticles));
+      } catch (e) {
+        // Silencioso en modo privado/sandbox
+      }
+    }
+
+    // --- 3. RENDERIZADO DE PORTADA Y COMPONENTES ---
+    function renderAll() {
+      updateBookmarkBadges();
+      renderCategoryPills();
+      renderFeaturedArticle();
+      renderArticlesGrid();
+      renderTrendingSidebar();
+      renderTagsCloud();
+    }
+
+    function updateBookmarkBadges() {
+      const count = state.bookmarks.length;
+      document.getElementById('bookmarks-badge').textContent = count;
+      document.getElementById('mobile-bookmarks-badge').textContent = count;
+    }
+
+    function renderCategoryPills() {
+      const categories = ['Todos', 'Diseño', 'Tecnología', 'Cultura', 'Productividad', 'Guardados'];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = categories.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        const activeClasses = isActive
+          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
+          : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600';
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${activeClasses}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFeaturedArticle() {
+      const container = document.getElementById('featured-section');
+      // Ocultar el hero destacado si el usuario está filtrando por categoría específica o buscando
+      if (state.selectedCategory !== 'Todos' || state.searchQuery.trim() !== '') {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+
+      const featured = state.articles.find(a => a.featured) || state.articles[0];
+      if (!featured) return;
+
+      const isBookmarked = state.bookmarks.includes(featured.id);
+
+      container.innerHTML = `
+        <div class="group bg-white dark:bg-zinc-900/80 rounded-3xl border border-zinc-200/90 dark:border-zinc-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Imagen Destacada -->
+            <div class="lg:col-span-7 relative overflow-hidden bg-zinc-200 dark:bg-zinc-800 min-h-[260px] sm:min-h-[360px]">
+              <img
+                src="${featured.coverImage}"
+                alt="${featured.title}"
+                onerror="this.onerror=null;this.src='https://placehold.co/1200x800/18181b/faf9f6?text=V%C3%A9rtice+Editorial';"
+                onclick="openArticle('${featured.id}')"
+                class="w-full h-full object-cover cursor-pointer group-hover:scale-[1.03] transition-transform duration-700"
+              />
+              <span class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-paper/95 dark:bg-zinc-950/90 backdrop-blur text-xs font-bold uppercase tracking-wider text-terracotta-600 shadow-sm">
+                Artículo Destacado • ${featured.category}
+              </span>
+            </div>
+
+            <!-- Contenido Destacado -->
+            <div class="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium mb-3">
+                  <span>${featured.date}</span>
+                                    <span>•</span>
+                  <span>${featured.readTime}</span>
+                </div>
+                <h2
+                  onclick="openArticle('${featured.id}')"
+                  class="font-serif text-2xl sm:text-3xl font-bold leading-tight mb-4 cursor-pointer group-hover:text-terracotta-600 transition-colors">
+                  ${featured.title}
+                </h2>
+                <p class="text-zinc-600 dark:text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
+                  ${featured.excerpt}
+                </p>
+              </div>
+
+              <div class="pt-5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <img
+                    src="${featured.authorAvatar}"
+                    alt="${featured.author}"
+                    onerror="this.onerror=null;this.src='https://placehold.co/100x100/c2410c/ffffff?text=${featured.author.charAt(0)}';"
+                    class="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700"
+                  />
+                  <div>
+                    <p class="text-sm font-semibold leading-none">${featured.author}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${featured.authorRole}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    onclick="toggleBookmark('${featured.id}', event)"
+                    aria-label="Guardar artículo"
+                    class="p-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${isBookmarked ? 'text-terracotta-600 border-terracotta-600/40 bg-terracotta-50 dark:bg-terracotta-600/10' : 'text-zinc-500'}">
+                    <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                  </button>
+                  <button
+                    onclick="openArticle('${featured.id}')"
+                    class="px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold hover:bg-terracotta-600 dark:hover:bg-terracotta-600 dark:hover:text-white transition-colors">
+                    Leer ensayo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredArticles() {
+      return state.articles.filter(article => {
+        // Filtro de categoría o guardados
+        if (state.selectedCategory === 'Guardados') {
+          if (!state.bookmarks.includes(article.id)) return false;
+        } else if (state.selectedCategory !== 'Todos') {
+          if (article.category !== state.selectedCategory) return false;
+        }
+
+        // Filtro de búsqueda por texto
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.toLowerCase();
+          const matchTitle = article.title.toLowerCase().includes(q);
+          const matchExcerpt = article.excerpt.toLowerCase().includes(q);
+          const matchAuthor = article.author.toLowerCase().includes(q);
+          const matchCategory = article.category.toLowerCase().includes(q);
+          const matchTags = (article.tags || []).some(t => t.toLowerCase().includes(q));
+          return matchTitle || matchExcerpt || matchAuthor || matchCategory || matchTags;
+        }
+
+        return true;
+      });
+    }
+
+    function renderArticlesGrid() {
+      const grid = document.getElementById('articles-grid');
+      const emptyState = document.getElementById('empty-state');
+      const counter = document.getElementById('results-counter');
+
+      let filtered = getFilteredArticles();
+
+      // Si estamos en portada sin búsqueda, evitar duplicar el artículo destacado en la cuadrícula inferior
+      if (state.selectedCategory === 'Todos' && state.searchQuery.trim() === '') {
+        const featured = state.articles.find(a => a.featured) || state.articles[0];
+        if (featured) {
+          filtered = filtered.filter(a => a.id !== featured.id);
+        }
+      }
+
+      counter.textContent = `${filtered.length} ${filtered.length === 1 ? 'artículo disponible' : 'artículos disponibles'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        if (state.selectedCategory === 'Guardados') {
+          document.getElementById('empty-state-title').textContent = 'Tu lista de lectura está vacía';
+          document.getElementById('empty-state-desc').textContent = 'Guarda los ensayos que quieras leer más tarde pulsando el icono de marcador en cualquier tarjeta.';
+        } else {
+          document.getElementById('empty-state-title').textContent = 'No encontramos coincidencias';
+          document.getElementById('empty-state-desc').textContent = 'Prueba con otra palabra clave o regresa a la vista general para explorar todas las publicaciones.';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(article => {
+        const isBookmarked = state.bookmarks.includes(article.id);
+        return `
+          <article class="group flex flex-col justify-between bg-white dark:bg-zinc-900/70 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <!-- Imagen de portada -->
+              <div class="relative aspect-[16/10] overflow-hidden bg-zinc-200 dark:bg-zinc-800">
+                <img
+                  src="${article.coverImage}"
+                  alt="${article.title}"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x500/27272a/faf9f6?text=${encodeURIComponent(article.category)}';"
+                  onclick="openArticle('${article.id}')"
+                  class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500"
+                />
+                <button
+                  onclick="selectCategory('${article.category}')"
+                  class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-paper/95 dark:bg-zinc-950/90 backdrop-blur text-[11px] font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 hover:text-terracotta-600 transition-colors">
+                  ${article.category}
+                </button>
+              </div>
+
+              <!-- Cuerpo de tarjeta -->
+              <div class="p-6">
+                <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-2.5">
+                  <span>${article.date}</span>
+                  <span>•</span>
+                  <span>${article.readTime}</span>
+                </div>
+                <h3
+                  onclick="openArticle('${article.id}')"
+                  class="font-serif text-xl font-bold leading-snug mb-2.5 cursor-pointer group-hover:text-terracotta-600 transition-colors">
+                  ${article.title}
+                </h3>
+                <p class="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+                  ${article.excerpt}
+                </p>
+              </div>
+            </div>
+
+            <!-- Pie de tarjeta: Autor y Guardar -->
+            <div class="px-6 pb-6 pt-3 flex items-center justify-between border-t border-zinc-100 dark:border-zinc-800/80">
+              <div class="flex items-center gap-2.5">
+                <img
+                  src="${article.authorAvatar}"
+                  alt="${article.author}"
+                  onerror="this.onerror=null;this.src='https://placehold.co/80x80/c2410c/ffffff?text=${article.author.charAt(0)}';"
+                  class="w-7 h-7 rounded-full object-cover"
+                />
+                <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">${article.author}</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-zinc-400 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  ${article.likes}
+                </span>
+                <button
+                  onclick="toggleBookmark('${article.id}', event)"
+                  aria-label="Guardar en marcadores"
+                  class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${isBookmarked ? 'text-terracotta-600' : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'}">
+                  <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
+                ${isUserCreatedArticle(article) ? `
+                  <button
+                    onclick="deleteArticle('${article.id}', event)"
+                    aria-label="Borrar artículo"
+                    title="Borrar artículo"
+                    class="p-2 rounded-full text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5"></path>
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderTrendingSidebar() {
+      const container = document.getElementById('trending-list');
+      const topArticles = [...state.articles]
+        .sort((a, b) => b.likes - a.likes)
+        .slice(0, 4);
+
+      container.innerHTML = topArticles.map((art, index) => `
+        <div onclick="openArticle('${art.id}')" class="group flex items-start gap-3.5 cursor-pointer">
+          <span class="font-serif text-2xl font-bold text-zinc-300 dark:text-zinc-700 group-hover:text-terracotta-600 transition-colors leading-none mt-0.5">
+            0${index + 1}
+          </span>
+                    <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta-600 block mb-0.5">${art.category}</span>
+            <h4 class="font-serif text-sm font-bold leading-snug group-hover:text-terracotta-600 transition-colors">
+              ${art.title}
+            </h4>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${art.author} • ${art.readTime}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTagsCloud() {
+      const container = document.getElementById('tags-cloud');
+      const allTags = new Set();
+      state.articles.forEach(a => (a.tags || []).forEach(t => allTags.add(t)));
+
+      container.innerHTML = Array.from(allTags).map(tag => `
+        <button
+          onclick="searchByTag('${tag}')"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium bg-paper dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-terracotta-600 hover:text-terracotta-600 transition-colors">
+          #${tag}
+        </button>
+      `).join('');
+    }
+
+    // --- 4. VISTA DE LECTURA INMERSIVA ---
+    function openArticle(articleId) {
+      const article = state.articles.find(a => a.id === articleId);
+      if (!article) return;
+
+      state.activeArticleId = articleId;
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('reader-view').classList.remove('hidden');
+      document.getElementById('reading-progress-container').classList.remove('hidden');
+
+      renderReaderContent(article);
+      renderComments(article);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateHome() {
+      state.activeArticleId = null;
+      document.getElementById('reader-view').classList.add('hidden');
+      document.getElementById('reading-progress-container').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReaderContent(article) {
+      const isLiked = state.likedArticles.includes(article.id);
+      const isBookmarked = state.bookmarks.includes(article.id);
+      const fontSizes = ['text-base sm:text-lg', 'text-lg sm:text-xl', 'text-xl sm:text-2xl'];
+      const currentFontClass = fontSizes[Math.min(Math.max(state.fontSizeStep + 1, 0), 2)];
+
+      const formattedBody = article.content.map(block => {
+        if (/^<(h2|blockquote)>/i.test(block.trim())) return block;
+        return `<p>${escapeHTML(block)}</p>`;
+      }).join('');
+
+      document.getElementById('reader-content').innerHTML = `
+        <header class="max-w-2xl mx-auto text-center mb-10">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-terracotta-50 dark:bg-terracotta-600/15 text-terracotta-600 text-xs font-bold uppercase tracking-widest mb-4">
+            ${article.category}
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight mb-5">
+            ${article.title}
+          </h1>
+          <p class="text-lg sm:text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed mb-8">
+            ${article.excerpt}
+          </p>
+
+          <!-- Metadatos del autor -->
+          <div class="flex items-center justify-center gap-3.5 text-left">
+            <img
+              src="${article.authorAvatar}"
+              alt="${article.author}"
+              onerror="this.onerror=null;this.src='https://placehold.co/100x100/c2410c/ffffff?text=${article.author.charAt(0)}';"
+              class="w-12 h-12 rounded-full object-cover border border-zinc-200 dark:border-zinc-700"
+            />
+            <div>
+              <p class="font-semibold text-sm">${article.author}</p>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">${article.authorRole} • ${article.date} • ${article.readTime}</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- Imagen Principal del Ensayo -->
+        <figure class="mb-12 rounded-3xl overflow-hidden bg-zinc-200 dark:bg-zinc-800 shadow-md">
+          <img
+            src="${article.coverImage}"
+            alt="${article.title}"
+            onerror="this.onerror=null;this.src='https://placehold.co/1200x700/18181b/faf9f6?text=V%C3%A9rtice+Editorial';"
+            class="w-full max-h-[500px] object-cover"
+          />
+        </figure>
+
+        <!-- Cuerpo Editorial -->
+        <div id="article-prose-body" class="max-w-2xl mx-auto font-serif text-zinc-800 dark:text-zinc-200 article-prose ${currentFontClass}">
+          ${formattedBody}
+        </div>
+
+        <!-- Etiquetas y Barra de Interacción -->
+        <div class="max-w-2xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+          <div class="flex flex-wrap gap-2 mb-8">
+            ${(article.tags || []).map(tag => `
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                #${tag}
+              </span>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-zinc-900/80 p-4 sm:p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800">
+            <div class="flex items-center gap-3">
+              <button
+                onclick="toggleLike('${article.id}')"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-all ${isLiked ? 'bg-terracotta-600 text-white shadow-sm' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'}">
+                <svg class="w-4 h-4" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span>Me gusta (${article.likes})</span>
+              </button>
+
+              <button
+                onclick="toggleBookmark('${article.id}')"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${isBookmarked ? 'text-terracotta-600 border-terracotta-600/50' : ''}">
+                <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>${isBookmarked ? 'Guardado' : 'Guardar'}</span>
+              </button>
+            </div>
+
+            <button
+              onclick="shareCurrentArticle('${article.title.replace(/'/g, "\\'")}')"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Compartir enlace</span>
+            </button>
+            ${isUserCreatedArticle(article) ? `
+              <button
+                onclick="deleteArticle('${article.id}')"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5"></path>
+                </svg>
+                <span>Borrar artículo</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComments(article) {
+      const comments = article.comments || [];
+      document.getElementById('comments-count').textContent = comments.length;
+      const list = document.getElementById('comments-list');
+
+      if (comments.length === 0) {
+        list.innerHTML = `
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 text-center py-6">
+            Aún no hay comentarios en este ensayo. Sé el primero en abrir la conversación.
+          </p>
+        `;
+        return;
+      }
+
+      list.innerHTML = comments.map(c => `
+        <div class="bg-white dark:bg-zinc-900/60 p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="font-semibold text-sm">${escapeHTML(c.author)}</span>
+              ${c.role ? `<span class="text-xs text-zinc-500 dark:text-zinc-400 ml-2">• ${escapeHTML(c.role)}</span>` : ''}
+            </div>
+            <span class="text-xs text-zinc-400">${escapeHTML(c.date)}</span>
+          </div>
+          <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">${escapeHTML(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // --- 5. INTERACCIONES DEL USUARIO ---
+    function selectCategory(category) {
+      state.selectedCategory = category;
+      if (state.activeArticleId) {
+        navigateHome();
+      } else {
+        renderAll();
+      }
+    }
+
+    function toggleSearchBar() {
+      const drawer = document.getElementById('search-drawer');
+            drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        document.getElementById('search-input').focus();
+      }
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      if (state.activeArticleId) {
+        navigateHome();
+      } else {
+        renderFeaturedArticle();
+        renderArticlesGrid();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    function searchByTag(tag) {
+      const drawer = document.getElementById('search-drawer');
+      drawer.classList.remove('hidden');
+      const input = document.getElementById('search-input');
+      input.value = tag;
+      handleSearch(tag);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      state.selectedCategory = 'Todos';
+      clearSearch();
+      renderAll();
+    }
+
+    function toggleBookmark(articleId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.bookmarks.indexOf(articleId);
+      if (idx === -1) {
+        state.bookmarks.push(articleId);
+        showToast('Artículo guardado en tu lista de lectura');
+      } else {
+        state.bookmarks.splice(idx, 1);
+        showToast('Eliminado de tus artículos guardados');
+      }
+      savePersistedState();
+      updateBookmarkBadges();
+
+      if (state.activeArticleId === articleId) {
+        const art = state.articles.find(a => a.id === articleId);
+        if (art) renderReaderContent(art);
+      } else {
+        renderFeaturedArticle();
+        renderArticlesGrid();
+      }
+    }
+
+    function toggleLike(articleId) {
+      const article = state.articles.find(a => a.id === articleId);
+      if (!article) return;
+
+      const idx = state.likedArticles.indexOf(articleId);
+      if (idx === -1) {
+        state.likedArticles.push(articleId);
+        article.likes += 1;
+        showToast('¡Gracias por valorar este artículo!');
+      } else {
+        state.likedArticles.splice(idx, 1);
+        article.likes = Math.max(0, article.likes - 1);
+      }
+
+      savePersistedState();
+      renderReaderContent(article);
+    }
+
+    function changeFontSize(delta) {
+      state.fontSizeStep = Math.min(Math.max(state.fontSizeStep + delta, -1), 1);
+      const article = state.articles.find(a => a.id === state.activeArticleId);
+      if (article) renderReaderContent(article);
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      const article = state.articles.find(a => a.id === state.activeArticleId);
+      if (!article) return;
+
+      const authorInput = document.getElementById('comment-author');
+      const roleInput = document.getElementById('comment-role');
+      const textInput = document.getElementById('comment-text');
+
+      const newComment = {
+        id: 'c-' + Date.now(),
+        author: authorInput.value.trim().slice(0, 60),
+        role: roleInput.value.trim().slice(0, 80),
+        date: 'Ahora mismo',
+        text: textInput.value.trim().slice(0, 1500)
+      };
+
+      if (!newComment.author || !newComment.text) { showToast('Completá tu nombre y comentario.'); return; }
+      if (!article.comments) article.comments = [];
+      article.comments.unshift(newComment);
+      savePersistedState();
+
+      textInput.value = '';
+      renderComments(article);
+      showToast('Comentario publicado con éxito');
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('newsletter-email');
+      if (emailInput.value.trim()) {
+        showToast('La suscripción requiere conectar un servicio de newsletter.');
+      }
+    }
+
+    function scrollToNewsletter() {
+      if (state.activeArticleId) navigateHome();
+      setTimeout(() => {
+        const box = document.getElementById('newsletter-box');
+        if (box) {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('newsletter-email').focus();
+        }
+      }, 100);
+    }
+
+    // --- 6. EDITOR DE NUEVOS ARTÍCULOS ---
+    function openEditorModal() {
+      const modal = document.getElementById('editor-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Elimina únicamente artículos creados por el usuario desde el editor.
+    function deleteArticle(articleId, event) {
+      if (event) event.stopPropagation();
+
+      const article = state.articles.find(item => item.id === articleId);
+      if (!article || !isUserCreatedArticle(article)) {
+        showToast('Solo podés borrar artículos que hayas creado.');
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `¿Querés borrar el artículo "${article.title}"? Esta acción no se puede deshacer.`
+      );
+      if (!confirmed) return;
+
+      state.articles = state.articles.filter(item => item.id !== articleId);
+      state.bookmarks = state.bookmarks.filter(id => id !== articleId);
+      state.likedArticles = state.likedArticles.filter(id => id !== articleId);
+      savePersistedState();
+
+      if (state.activeArticleId === articleId) {
+        navigateHome();
+      } else {
+        renderAll();
+      }
+
+      showToast('El artículo se eliminó correctamente.');
+    }
+
+    function handlePublishArticle(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      const excerpt = document.getElementById('new-excerpt').value.trim();
+      const category = document.getElementById('new-category').value;
+      const author = document.getElementById('new-author').value.trim();
+      const imageUrl = document.getElementById('new-image').value.trim();
+      const rawContent = document.getElementById('new-content').value.trim();
+
+      const paragraphs = rawContent
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(p => p.length > 0);
+
+      if (!title || !excerpt || !author || !rawContent) { showToast('Completá todos los campos obligatorios.'); return; }
+      const wordCount = rawContent.split(/\s+/).filter(Boolean).length;
+      const minutes = Math.max(2, Math.ceil(wordCount / 180));
+
+      const newArticle = {
+        id: 'art-' + Date.now(),
+        isUserCreated: true,
+        featured: false,
+        category,
+                title,
+        excerpt,
+        author,
+        authorRole: 'Colaborador Editorial',
+        authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+        date: new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()),
+        readTime: `${minutes} min de lectura`,
+        coverImage: imageUrl || 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1200&q=80',
+        tags: [category, 'Nuevo', 'Ensayo'],
+        likes: 0,
+        content: paragraphs,
+        comments: []
+      };
+
+      state.articles.unshift(newArticle);
+      savePersistedState();
+
+      // Limpiar formulario y cerrar modal
+      e.target.reset();
+      closeEditorModal();
+      showToast('¡Tu artículo ha sido publicado!');
+      openArticle(newArticle.id);
+    }
+
+    // --- 7. UTILIDADES (TEMA OSCURO, PORTAPAPELES, TOAST, PROGRESO) ---
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('vertice_theme_v1', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        const copied = document.execCommand('copy');
+        tempInput.remove();
+        return copied;
+      } catch (error) {
+        console.warn('No se pudo copiar automáticamente.', error);
+        return false;
+      }
+    }
+
+    function shareCurrentArticle(title) {
+      copyTextToClipboard(window.location.href).then(copied => {
+        showToast(copied ? 'Enlace copiado al portapapeles.' : 'No se pudo copiar el enlace.');
+      });
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    // Actualizar barra de progreso al hacer scroll en la vista de lectura
+    window.addEventListener('scroll', () => {
+      if (!state.activeArticleId) return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      document.getElementById('reading-progress-bar').style.width = `${progress}%`;
+    });
+
+    // Cierre accesible de capas con Escape.
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      closeEditorModal();
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('search-drawer').classList.add('hidden');
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
